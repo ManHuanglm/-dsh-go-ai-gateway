@@ -1,8 +1,8 @@
 {
   "name": "local-ai-gateway",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "AI 聚合网关（Android-AI-gateway）的 DSH 插件：在 dsh-go 原生界面里查看网关状态、额度与用量，并在 DSH 中提供查询网关信息和调用网关模型的工具。",
+  "description": "AI 聚合网关（Android-AI-gateway）的 DSH 插件：在 dsh-go 原生界面查看供应商额度、网关模型与调用记录，并把网关状态与记录作为 DSH 工具提供给模型。",
   "type": "module",
   "main": "lib/index.js",
   "dsh": {
@@ -17,18 +17,43 @@
     "v": 1,
     "title": { "zh": "AI 网关", "en": "AI Gateway" },
     "icon": "server",
+    "wants": ["draft"],
     "contributes": {
       "composer.strip": [
-        { "id": "aigw-strip", "icon": "server", "panel": "aigw-main" }
+        {
+          "id": "aigw-strip",
+          "icon": "server",
+          "text": { "zh": "AI 网关", "en": "AI Gateway" },
+          "panel": "aigw-overview"
+        }
       ],
       "composer.actions": [
-        { "id": "aigw-refresh", "label": { "zh": "刷新网关", "en": "Refresh" }, "icon": "refresh" }
+        { "id": "aigw-refresh", "label": { "zh": "刷新网关", "en": "Refresh" }, "icon": "refresh" },
+        { "id": "aigw-route", "label": { "zh": "路由预览", "en": "Route" }, "icon": "trajectory" }
       ],
       "panels": [
         {
-          "id": "aigw-main",
-          "title": { "zh": "AI 聚合网关", "en": "AI Gateway" },
+          "id": "aigw-overview",
+          "title": { "zh": "网关总览", "en": "Overview" },
           "icon": "server",
+          "placement": ["session.tab", "features"]
+        },
+        {
+          "id": "aigw-providers",
+          "title": { "zh": "供应商额度", "en": "Providers" },
+          "icon": "coin",
+          "placement": ["session.tab", "features"]
+        },
+        {
+          "id": "aigw-models",
+          "title": { "zh": "网关模型", "en": "Models" },
+          "icon": "model",
+          "placement": ["session.tab", "features"]
+        },
+        {
+          "id": "aigw-records",
+          "title": { "zh": "调用记录", "en": "Records" },
+          "icon": "history",
           "placement": ["session.tab", "features"]
         }
       ]

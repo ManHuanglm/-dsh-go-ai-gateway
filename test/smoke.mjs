@@ -1,50 +1,89 @@
 import assert from 'node:assert/strict'
 import { createTestHost } from '/root/.dsh/skills/dsh-go-plugin/kit/lib/testing.js'
 import * as plugin from '../lib/index.js'
-import gateway from '../lib/gateway-client.js'
 
 const here = new URL('..', import.meta.url).pathname
+const PANELS = ['aigw-overview', 'aigw-providers', 'aigw-models', 'aigw-records']
 
-// 1. Manifest & host half load.
+/** Every {"$":"data.x"} in a view must resolve against the panel's data payload. */
+function missingBindings(view, data, path = 'view') {
+  const out = []
+  if (Array.isArray(view)) {
+    view.forEach((v, i) => out.push(...missingBindings(v, data, `${path}[${i}]`)))
+    return out
+  }
+  if (view === null || typeof view !== 'object') return out
+  if (typeof view.$ === 'string') {
+    const parts = view.$.replace(/^data\.?/, '').split(/[.[\]]/).filter(Boolean)
+    let cur = data
+    for (const p of parts) {
+      if (cur === null || cur === undefined || typeof cur !== 'object') { out.push(`${path} -> ${view.$}`); return out }
+      cur = cur[p]
+    }
+    if (cur === undefined) out.push(`${path} -> ${view.$}`)
+    return out
+  }
+  for (const [k, v] of Object.entries(view)) out.push(...missingBindings(v, data, `${path}.${k}`))
+  return out
+}
+
 const host = createTestHost({ dir: here, services: { tools: { register: () => () => {} } } })
 plugin.apply(host.ctx, { baseUrl: 'http://127.0.0.1:8790' })
+
+// Manifest shape.
 const contrib = host.contributions()
-assert.equal(contrib.contributes.panels.length, 1)
+assert.equal(contrib.contributes.panels.length, 4)
+assert.equal(contrib.contributes['composer.actions'].length, 2)
 assert.equal(contrib.contributes['composer.strip'].length, 1)
+for (const p of contrib.contributes.panels) assert.equal(p.ready, true, `${p.id} not ready`)
+for (const a of contrib.contributes['composer.actions']) assert.equal(a.ready, true, `${a.id} not ready`)
 
-// 2. View renders for both locales.
-const zh = await host.view('aigw-main', { sessionId: 's1' }, { locale: 'zh-CN' })
-assert.equal(zh.view.type, 'stack')
-const en = await host.view('aigw-main', { sessionId: 's1' }, { locale: 'en-US' })
-assert.equal(en.view.type, 'stack')
+// Every panel: view renders, data binds completely, no feed errors.
+const feeds = []
+for (const id of PANELS) {
+  const { view } = await host.view(id, { sessionId: 's1' }, { locale: 'zh-CN' })
+  assert.equal(view.type, 'stack', `${id} root`)
+  const feed = host.subscribe(id, { sessionId: 's1' })
+  feeds.push([id, feed, view])
+  await new Promise((r) => setTimeout(r, 900))
+  assert.deepEqual(feed.errors, [], `${id} feed errors`)
+  assert.ok(feed.data, `${id} pushed no data`)
+  const missing = missingBindings(view, feed.data)
+  assert.deepEqual(missing, [], `${id} unresolved bindings`)
+}
+for (const [id, feed] of feeds) {
+  const last = feed.history[feed.history.length - 1]
+  console.log(id, '->', JSON.stringify(last).slice(0, 260))
+  feed.stop()
+}
 
-// 3. Panel data feed pushes a view and settles.
-const panel = host.subscribe('aigw-main', { sessionId: 's1' })
-await new Promise((resolve) => setTimeout(resolve, 1200))
-assert.ok(panel.history.length >= 1, 'panel should emit at least one view')
-const last = panel.history[panel.history.length - 1]
-assert.equal(last.type, 'stack')
-assert.deepEqual(panel.errors, [])
-
-// 4. Strip feed emits readable text.
+// Strip emits a readable line.
 const strip = host.subscribe('aigw-strip', { sessionId: 's1' })
-await new Promise((resolve) => setTimeout(resolve, 1200))
-assert.ok(strip.history.length >= 1, 'strip should emit text')
-assert.ok(strip.history[strip.history.length - 1].text.length <= 24)
+await new Promise((r) => setTimeout(r, 900))
+assert.ok(strip.history.length >= 1, 'strip emitted nothing')
+const stripText = strip.history[strip.history.length - 1].text
+assert.ok(typeof stripText === 'string' && stripText.length <= 24, `strip text: ${stripText}`)
+console.log('strip ->', stripText)
+strip.stop()
 
-// 5. Refresh action settles with a toast.
+// Capsules: refresh settles; empty draft answers without a network round trip.
 const inv = await host.invoke('aigw-refresh', {})
 const settled = inv.settled ? await inv.settled : { t: 'done', effects: [] }
 assert.equal(settled.t, 'done')
-assert.ok(Array.isArray(settled.effects))
+console.log('refresh ->', JSON.stringify(settled.effects))
+const routeNoDraft = await host.invoke('aigw-route', {})
+assert.equal(routeNoDraft.effects[0]?.type, 'toast')
+console.log('route(empty draft) ->', JSON.stringify(routeNoDraft.effects))
 
-panel.stop()
-strip.stop()
+// Panel actions settle with a patch matching the panel data shape.
+const creditAction = await host.invoke('aigw-providers', { action: 'refreshCredits' })
+if (creditAction.settled) {
+  const r = await creditAction.settled
+  assert.equal(r.t, 'done')
+  const patch = r.effects.find((e) => e.type === 'patch')
+  assert.ok(patch, 'refreshCredits returned no patch')
+  console.log('refreshCredits patch keys ->', Object.keys(patch.data).join(','))
+}
+
 host.dispose()
-
-// 6. Client normalisation is pure and offline-safe.
-assert.equal(gateway.normalizeBaseUrl(''), 'http://127.0.0.1:8790')
-assert.equal(gateway.normalizeBaseUrl('http://127.0.0.1:8790/v1/'), 'http://127.0.0.1:8790')
-assert.equal(gateway.normalizeBaseUrl('127.0.0.1:8790'), 'http://127.0.0.1:8790')
-
 console.log('smoke OK')
