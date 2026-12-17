@@ -51,3 +51,11 @@ git push -u origin main
 ```
 
 如果不方便输密码，用 Personal Access Token 即可（或先在手机端 GitHub 登录后再推）。
+
+## 本地安装（dsh-go）
+
+```sh
+dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
+```
+
+装完在 dsh-go 的「引擎」页重启引擎，输入框上方出现「AI 网关」状态条和「刷新网关」胶囊，面板在 对话详情 →「插件」页签 →「AI 聚合网关」。
