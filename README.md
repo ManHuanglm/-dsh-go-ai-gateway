@@ -39,3 +39,15 @@ node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" "$DSH_HOME/dsh-go/plugin
 ```sh
 dsh plugin --profile web add "$DSH_HOME/dsh-go/plugins/local-ai-gateway"
 ```
+
+## 推到 GitHub
+
+本仓库已初始化好 git，并设好 `origin` 占位地址（`https://github.com/USERNAME/dsh-go-ai-gateway.git`）。在 GitHub 上新建空仓库 `dsh-go-ai-gateway` 后，在插件目录执行：
+
+```sh
+cd /root/.dsh/dsh-go/plugins/local-ai-gateway
+git remote set-url origin https://github.com/<你的用户名>/dsh-go-ai-gateway.git
+git push -u origin main
+```
+
+如果不方便输密码，用 Personal Access Token 即可（或先在手机端 GitHub 登录后再推）。
