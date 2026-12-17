@@ -56,9 +56,29 @@ node "$DSH_HOME/dsh-go/plugins/local-ai-gateway/test/smoke.mjs"
 
 ## 安装与生效
 
+**Git 方式（推荐，无需 npm 发布）**
+
 ```sh
-dsh plugin --profile web add dsh-go-ai-gateway   # 已发布到 npm 后
-# 本地目录安装：dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
+dsh plugin --profile web add "git+https://github.com/ManHuanglm/-dsh-go-ai-gateway.git"
+```
+
+装完检查 `~/.dsh/profiles/web/package.json` 的 `dsh.profile.bundles` 是否包含 `dsh-go-ai-gateway`；
+pnpm 有时只写 `dependencies` 不登记 bundles，缺了就补一行（否则引擎不会加载）：
+
+```sh
+node -e 'const fs=require("fs"),p=process.env.HOME+"/.dsh/profiles/web/package.json",j=JSON.parse(fs.readFileSync(p));const b=j.dsh.profile.bundles;if(!b.includes("dsh-go-ai-gateway"))b.push("dsh-go-ai-gateway");fs.writeFileSync(p,JSON.stringify(j,null,2)+"\n")'
+```
+
+**本地目录安装（开发用）**
+
+```sh
+dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
+```
+
+更新到最新 Git 提交：
+
+```sh
+dsh plugin --profile web add "git+https://github.com/ManHuanglm/-dsh-go-ai-gateway.git"
 ```
 
 装完在 dsh-go 的「引擎」页**重启引擎**（`lib/` 里的代码改动只有重启才生效）。
