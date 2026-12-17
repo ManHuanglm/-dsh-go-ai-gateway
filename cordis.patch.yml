@@ -1,0 +1,8 @@
+# id: unique entry id in the profile; name must equal "name" in package.json.
+- insert:
+    - id: local-ai-gateway
+      name: local-ai-gateway
+      config:
+        baseUrl: http://127.0.0.1:8790
+        apiKey: ''
+        timeoutSecs: 30

@@ -1,0 +1,37 @@
+{
+  "name": "local-ai-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 聚合网关（Android-AI-gateway）的 DSH 插件：在 dsh-go 原生界面里查看网关状态、额度与用量，并在 DSH 中提供查询网关信息和调用网关模型的工具。",
+  "type": "module",
+  "main": "lib/index.js",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": { "zh": "AI 网关", "en": "AI Gateway" },
+    "icon": "server",
+    "contributes": {
+      "composer.strip": [
+        { "id": "aigw-strip", "icon": "server", "panel": "aigw-main" }
+      ],
+      "composer.actions": [
+        { "id": "aigw-refresh", "label": { "zh": "刷新网关", "en": "Refresh" }, "icon": "refresh" }
+      ],
+      "panels": [
+        {
+          "id": "aigw-main",
+          "title": { "zh": "AI 聚合网关", "en": "AI Gateway" },
+          "icon": "server",
+          "placement": ["session.tab", "features"]
+        }
+      ]
+    }
+  }
+}
