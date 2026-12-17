@@ -1,4 +1,4 @@
-# local-ai-gateway
+# dsh-go-ai-gateway
 
 把 [Android-AI-gateway](https://github.com/alarmedvine/Android-AI-gateway)（本机 AI 聚合网关）接进
 **dsh-go 手机原生界面**的 DSH 插件：供应商额度、网关模型、调用记录，全部在手机上看。
@@ -32,7 +32,7 @@ HTTP 接口。所以插件能读取、能刷新额度，但**新增或删除账�
 ## 配置
 
 默认连 `http://127.0.0.1:8790`（网关默认地址，本机调用免 Key）。要改地址或填 Key，在 profile 的
-`cordis.patch.yml` 里给 `local-ai-gateway` 条目加：
+`cordis.patch.yml` 里给 `dsh-go-ai-gateway` 条目加：
 
 ```yaml
 config:
@@ -50,14 +50,15 @@ Standard Schema 回退。
 ## 校验与测试
 
 ```sh
-node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" "$DSH_HOME/dsh-go/plugins/local-ai-gateway" --load
+node "$DSH_HOME/skills/dsh-go-plugin/kit/bin/check.mjs" "$DSH_HOME/dsh-go/plugins/dsh-go-ai-gateway" --load
 node "$DSH_HOME/dsh-go/plugins/local-ai-gateway/test/smoke.mjs"
 ```
 
 ## 安装与生效
 
 ```sh
-dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
+dsh plugin --profile web add dsh-go-ai-gateway   # 已发布到 npm 后
+# 本地目录安装：dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
 ```
 
 装完在 dsh-go 的「引擎」页**重启引擎**（`lib/` 里的代码改动只有重启才生效）。
@@ -65,7 +66,7 @@ dsh plugin --profile web add /root/.dsh/dsh-go/plugins/local-ai-gateway
 ## 卸载
 
 ```sh
-dsh plugin --profile web remove local-ai-gateway
+dsh plugin --profile web remove dsh-go-ai-gateway
 ```
 
 ## 免责声明
@@ -73,3 +74,11 @@ dsh plugin --profile web remove local-ai-gateway
 本插件只是本机 AI 聚合网关的客户端视图，不破解、不绕过任何上游限制；额度来自你自己账号的配额。
 网关本身以非官方客户端形态复用登录态，可能不符合上游服务条款，风险由使用者自行承担；本项目不收集、
 不上传你的对话或凭据。
+
+
+## 插件市场
+
+- **npm 包名**：`dsh-go-ai-gateway`（关键词含 `dsh-plugin`、`dsh-go`）
+- **发布**：仓库 Actions 里的 `Publish to npm`，需要仓库 Secrets 里的 `NPM_TOKEN`
+- **收录**：App → 设置 › 插件 › 插件市场 → 页面底部「提交插件」，填包名 `dsh-go-ai-gateway` 与仓库地址
+- npm 发布后，社区目录（dshfind 覆盖全量 npm 包）可以直接搜到；官方 DSH Go 市场要走上面的提交入口

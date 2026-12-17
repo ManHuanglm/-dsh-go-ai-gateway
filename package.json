@@ -1,17 +1,46 @@
 {
-  "name": "local-ai-gateway",
-  "version": "0.2.1",
-  "private": true,
-  "description": "AI 聚合网关（Android-AI-gateway）的 DSH 插件：在 dsh-go 原生界面查看供应商额度、网关模型与调用记录，并把网关状态与记录作为 DSH 工具提供给模型。",
+  "name": "dsh-go-ai-gateway",
+  "version": "0.3.0",
+  "description": "AI 聚合网关（Android-AI-gateway）的 dsh-go 插件：输入框状态条、供应商额度、网关模型与调用记录四块原生面板，外加 7 个查询工具。",
+  "displayName": "AI 聚合网关",
   "type": "module",
   "main": "lib/index.js",
+  "license": "MIT",
+  "author": "ManHuanglm",
+  "keywords": [
+    "dsh-plugin",
+    "dsh-go",
+    "deepseek-harness",
+    "ai-gateway",
+    "openai-compatible",
+    "credits",
+    "usage"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ManHuanglm/-dsh-go-ai-gateway.git"
+  },
+  "homepage": "https://github.com/ManHuanglm/-dsh-go-ai-gateway#readme",
+  "bugs": {
+    "url": "https://github.com/ManHuanglm/-dsh-go-ai-gateway/issues"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
   },
   "engines": {
+    "node": "^22.19.0 || >=24.0.0",
     "dsh": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "dshGo": {
     "v": 1,

@@ -1,0 +1,28 @@
+name: Publish to npm
+
+# 手动触发：仓库 Settings → Secrets and variables → Actions 里加 NPM_TOKEN
+# （npmjs.com 的 Automation token），然后在 Actions 页点 Run workflow。
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Pack check
+        run: npm pack --dry-run
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
