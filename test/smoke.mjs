@@ -82,15 +82,27 @@ const routeNoDraft = await host.invoke('aigw-route', {})
 assert.equal(routeNoDraft.effects[0]?.type, 'toast')
 console.log('route(empty draft) ->', JSON.stringify(routeNoDraft.effects))
 
-// Panel actions settle with a patch matching the panel data shape.
-const creditAction = await host.invoke('aigw-providers', { action: 'refreshCredits' })
-if (creditAction.settled) {
-  const r = await creditAction.settled
-  assert.equal(r.t, 'done')
-  const patch = r.effects.find((e) => e.type === 'patch')
-  assert.ok(patch, 'refreshCredits returned no patch')
-  console.log('refreshCredits patch keys ->', Object.keys(patch.data).join(','))
-}
+// Accounts panel: view exposes the add-account form, data carries the form
+// fields and the account list, and its actions exist.
+const accountsPanel = host.parsed.items.panels.find((p) => p.id === 'aigw-providers')
+assert.ok(accountsPanel, 'accounts panel declared')
+const accountsView = await host.view('aigw-providers', { sessionId: 's1' }, { locale: 'zh-CN' })
+assert.equal(accountsView.view.v, 2)
+const form = accountsView.view.children.find((c) => c.type === 'form')
+assert.ok(form, 'add-account form present')
+assert.equal(form.submit, 'addAccount')
+assert.ok(form.children.some((c) => c.bind === 'data.form.baseUrl'))
+const accountsFeed = host.subscribe('aigw-providers', { sessionId: 's1' })
+await new Promise((r) => setTimeout(r, 600))
+assert.deepEqual(accountsFeed.errors, [])
+assert.ok(accountsFeed.data?.form && typeof accountsFeed.data.form === 'object')
+assert.ok(Array.isArray(accountsFeed.data?.items))
+const accountsFieldMissing = missingBindings(accountsView.view, accountsFeed.data)
+assert.deepEqual(accountsFieldMissing, [], 'accounts panel bindings resolve')
+accountsFeed.stop()
+const listAction = await host.invoke('aigw-providers', { action: 'refresh' })
+assert.equal(listAction.effects[0]?.type, 'patch')
+console.log('accounts panel -> ok; form fields:', form.children.map((c) => c.bind).join(', '))
 
 host.dispose()
 console.log('smoke OK')

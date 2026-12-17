@@ -1,7 +1,7 @@
 {
   "name": "dsh-go-ai-gateway",
-  "version": "0.3.0",
-  "description": "AI 聚合网关（Android-AI-gateway）的 dsh-go 插件：输入框状态条、供应商额度、网关模型与调用记录四块原生面板，外加 7 个查询工具。",
+  "version": "0.4.0",
+  "description": "AI 聚合网关（Android-AI-gateway）的 dsh-go 插件，并自带 OpenAI 兼容账号：可在原生面板里直接添加 Base URL / API Key / 模型，不依赖 AI 聚合网关 App；同时提供网关状态条、额度、模型、调用记录面板与工具。",
   "displayName": "AI 聚合网关",
   "type": "module",
   "main": "lib/index.js",
@@ -28,7 +28,8 @@
     "lib",
     "cordis.patch.yml",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "test"
   ],
   "dsh": {
     "bundle": {
@@ -44,46 +45,92 @@
   },
   "dshGo": {
     "v": 1,
-    "title": { "zh": "AI 网关", "en": "AI Gateway" },
+    "title": {
+      "zh": "AI 网关",
+      "en": "AI Gateway"
+    },
     "icon": "server",
-    "wants": ["draft"],
+    "wants": [
+      "draft"
+    ],
     "contributes": {
       "composer.strip": [
         {
           "id": "aigw-strip",
           "icon": "server",
-          "text": { "zh": "AI 网关", "en": "AI Gateway" },
+          "text": {
+            "zh": "AI 网关",
+            "en": "AI Gateway"
+          },
           "panel": "aigw-overview"
         }
       ],
       "composer.actions": [
-        { "id": "aigw-refresh", "label": { "zh": "刷新网关", "en": "Refresh" }, "icon": "refresh" },
-        { "id": "aigw-route", "label": { "zh": "路由预览", "en": "Route" }, "icon": "trajectory" }
+        {
+          "id": "aigw-refresh",
+          "label": {
+            "zh": "刷新网关",
+            "en": "Refresh"
+          },
+          "icon": "refresh"
+        },
+        {
+          "id": "aigw-route",
+          "label": {
+            "zh": "路由预览",
+            "en": "Route"
+          },
+          "icon": "trajectory"
+        }
       ],
       "panels": [
         {
           "id": "aigw-overview",
-          "title": { "zh": "网关总览", "en": "Overview" },
+          "title": {
+            "zh": "网关总览",
+            "en": "Overview"
+          },
           "icon": "server",
-          "placement": ["session.tab", "features"]
+          "placement": [
+            "session.tab",
+            "features"
+          ]
         },
         {
           "id": "aigw-providers",
-          "title": { "zh": "供应商额度", "en": "Providers" },
-          "icon": "coin",
-          "placement": ["session.tab", "features"]
+          "title": {
+            "zh": "我的账号",
+            "en": "My Accounts"
+          },
+          "icon": "account",
+          "placement": [
+            "session.tab",
+            "features"
+          ]
         },
         {
           "id": "aigw-models",
-          "title": { "zh": "网关模型", "en": "Models" },
+          "title": {
+            "zh": "网关模型",
+            "en": "Models"
+          },
           "icon": "model",
-          "placement": ["session.tab", "features"]
+          "placement": [
+            "session.tab",
+            "features"
+          ]
         },
         {
           "id": "aigw-records",
-          "title": { "zh": "调用记录", "en": "Records" },
+          "title": {
+            "zh": "调用记录",
+            "en": "Records"
+          },
           "icon": "history",
-          "placement": ["session.tab", "features"]
+          "placement": [
+            "session.tab",
+            "features"
+          ]
         }
       ]
     }

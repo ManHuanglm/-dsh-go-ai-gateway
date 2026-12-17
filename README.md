@@ -3,6 +3,21 @@
 把 [Android-AI-gateway](https://github.com/alarmedvine/Android-AI-gateway)（本机 AI 聚合网关）接进
 **dsh-go 手机原生界面**的 DSH 插件：供应商额度、网关模型、调用记录，全部在手机上看。
 
+## 自带 OpenAI 兼容账号（不依赖聚合网关 App）
+
+插件自己实现了一个 DSH LLM 适配器，账号由你在 DSH 里直接添加，不经过 AI 聚合网关 App：
+
+- 面板「我的账号」（对话详情 →「插件」页签）：填 名称 / Base URL / API Key / 模型，点「添加账号」
+  - 模型名留空时自动请求 `<Base URL>/v1/models` 拉取
+  - 添加后立即出现在 DSH 的模型选择器里，provider 名以 `aigw-` 开头（如 `aigw-1a2b3c4d`）
+  - 列表里可点「删除」移除账号
+- 也可以让模型调用工具：`aigw_accounts_list`、`aigw_account_add`、`aigw_account_remove`
+- 账号保存在 `$DSH_HOME/ai-gateway/accounts.json`（**API Key 明文存储**，请勿分享该文件）
+- 支持流式 SSE、非流式 JSON、工具调用（tool_calls）、推理内容（reasoning_content）、图片输入（模型声明支持时）
+
+说明：插件不再内置各大厂（Trae / WorkBuddy / Loomy / 小浣熊）的 WebView 登录，那些账号仍需在 AI 聚合网关 App 里登录；
+这里新增的是通用 OpenAI 兼容中转站账号，任何兼容 `/v1/chat/completions` 的服务都可用。
+
 ## 功能
 
 | 位置 | 内容 |
