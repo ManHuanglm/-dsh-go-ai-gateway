@@ -48,6 +48,13 @@ for (const id of PANELS) {
   await new Promise((r) => setTimeout(r, 900))
   assert.deepEqual(feed.errors, [], `${id} feed errors`)
   assert.ok(feed.data, `${id} pushed no data`)
+  // EVERY push must resolve, including the first (pre-refresh) one: the app
+  // dereferences bindings, so a missing key reaches it as null.
+  assert.ok(feed.history.length >= 1, `${id} pushed nothing`)
+  for (const [i, payload] of feed.history.entries()) {
+    const missing = missingBindings(view, payload)
+    assert.deepEqual(missing, [], `${id} push #${i} unresolved bindings`)
+  }
   const missing = missingBindings(view, feed.data)
   assert.deepEqual(missing, [], `${id} unresolved bindings`)
 }

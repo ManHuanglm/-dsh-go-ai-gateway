@@ -1,6 +1,6 @@
 {
   "name": "local-ai-gateway",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "AI 聚合网关（Android-AI-gateway）的 DSH 插件：在 dsh-go 原生界面查看供应商额度、网关模型与调用记录，并把网关状态与记录作为 DSH 工具提供给模型。",
   "type": "module",
